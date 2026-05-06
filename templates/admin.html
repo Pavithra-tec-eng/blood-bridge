@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Blood Bridge{% endblock %}
+{% block head %}
+<style>
+.page-header{background:white;border-bottom:1px solid var(--border);padding:24px 32px;display:flex;align-items:center;justify-content:space-between;}
+.page-header h1{font-size:22px;font-weight:600;}
+.main-wrap{max-width:1100px;margin:28px auto;padding:0 24px;}
+.admin-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:24px;}
+.admin-tab{padding:10px 24px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;}
+.admin-tab.active{color:var(--red);border-bottom-color:var(--red);}
+.table-wrap{background:white;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+th{background:#f8f5f2;padding:12px 16px;text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);}
+td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafafa;}
+.action-btn{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;display:inline-block;}
+.btn-verify{background:#d5f5e3;color:#1e8449;}
+.btn-verify:hover{background:#a9dfbf;}
+.btn-fulfill{background:#d6eaf8;color:#1a5276;}
+.btn-fulfill:hover{background:#a9cce3;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>&#128274; Admin Dashboard</h1>
+  <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+</div>
+
+<div class="main-wrap">
+  <div class="admin-tabs">
+    <div class="admin-tab active" onclick="showTab('donors',this)">Donors ({{ donors|length }})</div>
+    <div class="admin-tab" onclick="showTab('requests',this)">Requests ({{ requests|length }})</div>
+  </div>
+
+  <div id="tab-donors">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Blood Type</th><th>District</th><th>Phone</th><th>Age</th><th>Status</th><th>Verified</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in donors %}
+          <tr>
+            <td><strong>{{ d.name }}</strong></td>
+            <td><span class="badge badge-urgent">{{ d.blood_type }}</span></td>
+            <td>{{ d.district }}</td>
+            <td>{{ d.phone }}</td>
+            <td>{{ d.age or '—' }}</td>
+            <td><span class="badge {{ 'badge-normal' if d.available else 'badge-pending' }}">{{ 'Available' if d.available else 'Unavailable' }}</span></td>
+            <td><span class="badge {{ 'badge-verified' if d.verified else 'badge-pending' }}">{{ 'Verified' if d.verified else 'Pending' }}</span></td>
+            <td>
+              {% if not d.verified %}
+              <a href="/admin/verify/{{ d.id }}" class="action-btn btn-verify">&#10003; Verify</a>
+              {% else %}
+              <span style="color:var(--muted);font-size:12px;">Done</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-requests" style="display:none;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Patient</th><th>Blood</th><th>Hospital</th><th>District</th><th>Units</th><th>Urgency</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in requests %}
+          <tr>
+            <td><strong>{{ r.patient_name }}</strong></td>
+            <td><span class="badge badge-urgent">{{ r.blood_type }}</span></td>
+            <td>{{ r.hospital }}</td>
+            <td>{{ r.district }}</td>
+            <td>{{ r.units_fulfilled }}/{{ r.units_needed }}</td>
+            <td><span class="badge badge-{{ r.urgency }}">{{ r.urgency|title }}</span></td>
+            <td><span class="badge {{ 'badge-normal' if r.status=='fulfilled' else 'badge-pending' }}">{{ r.status|title }}</span></td>
+            <td>
+              {% if r.status != 'fulfilled' %}
+              <a href="/admin/fulfill/{{ r.id }}" class="action-btn btn-fulfill">Mark Fulfilled</a>
+              {% else %}
+              <span style="color:var(--muted);font-size:12px;">Done</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(name, el) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-donors').style.display = name==='donors' ? '' : 'none';
+  document.getElementById('tab-requests').style.display = name==='requests' ? '' : 'none';
+}
+</script>
+{% endblock %}

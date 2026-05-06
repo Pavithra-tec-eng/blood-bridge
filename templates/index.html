@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Blood Bridge — Save a Life Today{% endblock %}
+{% block head %}
+<style>
+.hero{background:linear-gradient(135deg,#C0392B 0%,#7B241C 100%);color:white;padding:64px 32px 80px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 C30 5 15 20 15 32 C15 40.8 21.7 48 30 48 C38.3 48 45 40.8 45 32 C45 20 30 5 30 5Z' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E") repeat;opacity:0.5;}
+.hero-content{position:relative;max-width:600px;margin:0 auto;}
+.hero h1{font-family:'Playfair Display',serif;font-size:46px;line-height:1.15;margin-bottom:16px;}
+.hero p{font-size:16px;opacity:0.85;margin-bottom:36px;line-height:1.7;}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.hero-btn-primary{background:white;color:var(--red);font-weight:600;padding:13px 28px;border-radius:10px;font-size:15px;transition:all 0.2s;display:inline-block;}
+.hero-btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2);}
+.hero-btn-outline{border:2px solid rgba(255,255,255,0.6);color:white;padding:13px 28px;border-radius:10px;font-size:15px;transition:all 0.2s;display:inline-block;}
+.hero-btn-outline:hover{background:rgba(255,255,255,0.15);}
+
+.search-wrap{max-width:860px;margin:-36px auto 0;padding:0 24px;position:relative;z-index:10;}
+.search-card{background:white;border-radius:16px;padding:24px;box-shadow:0 8px 40px rgba(0,0,0,0.15);border:1px solid var(--border);}
+.search-card h3{font-size:15px;font-weight:600;margin-bottom:16px;color:var(--text);}
+.search-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;}
+.search-row .form-group{margin:0;}
+
+.stats-strip{max-width:860px;margin:24px auto;padding:0 24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.stat-card{background:white;border-radius:var(--radius);border:1px solid var(--border);padding:20px;text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:32px;color:var(--red);font-weight:700;}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px;}
+
+.section{max-width:860px;margin:32px auto;padding:0 24px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-size:20px;font-weight:600;}
+.requests-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.req-card{background:white;border-radius:var(--radius);border:1px solid var(--border);padding:18px;position:relative;overflow:hidden;}
+.req-card.urgent{border-left:4px solid var(--red);}
+.req-card.normal{border-left:4px solid #1e8449;}
+.req-card.stable{border-left:4px solid #1a5276;}
+.req-top{display:flex;align-items:start;justify-content:space-between;margin-bottom:8px;}
+.req-blood{font-size:22px;font-weight:700;color:var(--red);}
+.req-info{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.6;}
+.progress-bar{height:5px;background:#eee;border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;background:var(--red);transition:width 0.3s;}
+.progress-label{font-size:11px;color:var(--muted);margin-top:5px;}
+
+.how-section{background:white;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:48px 24px;margin-top:48px;}
+.how-inner{max-width:860px;margin:0 auto;}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px;}
+.how-card{text-align:center;padding:20px;}
+.how-icon{width:56px;height:56px;background:var(--red-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:24px;}
+.how-card h4{font-size:15px;font-weight:600;margin-bottom:8px;}
+.how-card p{font-size:13px;color:var(--muted);line-height:1.7;}
+
+@media(max-width:700px){
+  .hero h1{font-size:32px;}
+  .search-row{grid-template-columns:1fr 1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .requests-grid{grid-template-columns:1fr;}
+  .how-grid{grid-template-columns:1fr;}
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="hero">
+  <div class="hero-content">
+    <h1>Every Drop Counts.<br>Save a Life Today.</h1>
+    <p>Connect with verified blood donors across Tamil Nadu — instantly, reliably, and free of charge.</p>
+    <div class="hero-btns">
+      <a href="/find-donor" class="hero-btn-primary">Find a Donor</a>
+      <a href="/post-request" class="hero-btn-outline">Post Blood Request</a>
+    </div>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <div class="search-card">
+    <h3>Quick Donor Search</h3>
+    <form action="/find-donor" method="GET">
+      <div class="search-row">
+        <div class="form-group">
+          <label>Blood Type</label>
+          <select name="blood_type">
+            <option value="">Any</option>
+            {% for bt in blood_types %}<option value="{{ bt }}">{{ bt }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>District</label>
+          <select name="district">
+            <option value="">Any</option>
+            {% for d in districts %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Urgency</label>
+          <select name="urgency">
+            <option value="">Select</option>
+            <option value="urgent">Urgent (24h)</option>
+            <option value="normal">Normal (3 days)</option>
+            <option value="stable">Stable / Planned</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="height:42px;">Search</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="stats-strip">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num">{{ stats.donors }}</div><div class="stat-label">Active Donors</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.requests }}</div><div class="stat-label">Open Requests</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.districts }}</div><div class="stat-label">Districts Covered</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.fulfilled }}</div><div class="stat-label">Requests Fulfilled</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Active Blood Requests</div>
+    <a href="/requests" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  <div class="requests-grid">
+    {% for r in recent_requests %}
+    <div class="req-card {{ r.urgency }}">
+      <div class="req-top">
+        <div>
+          <div class="req-blood">{{ r.blood_type }}</div>
+          <div style="font-size:14px;font-weight:600;">{{ r.patient_name }}</div>
+        </div>
+        <span class="badge badge-{{ r.urgency }}">{{ r.urgency|title }}</span>
+      </div>
+      <div class="req-info">
+        {{ r.hospital }}, {{ r.district }}<br>
+        Contact: {{ r.contact_phone }}
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:{{ (r.units_fulfilled / r.units_needed * 100)|int }}%;"></div>
+      </div>
+      <div class="progress-label">{{ r.units_fulfilled }} of {{ r.units_needed }} units fulfilled</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="how-section">
+  <div class="how-inner">
+    <h2 style="font-size:24px;font-weight:600;text-align:center;">How Blood Bridge Works</h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-icon">&#128269;</div>
+        <h4>Search by Region & Blood Type</h4>
+        <p>Filter donors by district and blood group. Our region-based system shows the closest available donors first.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">&#9989;</div>
+        <h4>Verified Donors Only</h4>
+        <p>All donors go through a verification process. Verified badges let you know who is cleared and ready to donate.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">&#128276;</div>
+        <h4>Priority Request System</h4>
+        <p>Urgent requests are prioritized at the top. Donors near you are notified immediately for time-critical needs.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

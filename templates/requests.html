@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests — Blood Bridge{% endblock %}
+{% block head %}
+<style>
+.page-header{background:white;border-bottom:1px solid var(--border);padding:28px 32px;display:flex;align-items:center;justify-content:space-between;}
+.page-header h1{font-size:26px;font-weight:600;margin-bottom:4px;}
+.page-header p{color:var(--muted);font-size:14px;}
+.main-wrap{max-width:960px;margin:28px auto;padding:0 24px;}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:24px;}
+.tab{padding:10px 20px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.2s;}
+.tab.active{color:var(--red);border-bottom-color:var(--red);}
+.requests-list{display:flex;flex-direction:column;gap:14px;}
+.req-card{background:white;border-radius:var(--radius);border:1px solid var(--border);padding:20px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;}
+.req-card.urgent{border-left:4px solid var(--red);}
+.req-card.normal{border-left:4px solid #1e8449;}
+.req-card.stable{border-left:4px solid #1a5276;}
+.req-card.fulfilled{border-left:4px solid #aaa;opacity:0.6;}
+.req-blood-big{width:60px;height:60px;border-radius:50%;background:var(--red);color:white;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.req-card.fulfilled .req-blood-big{background:#aaa;}
+.req-main h3{font-size:16px;font-weight:600;margin-bottom:4px;}
+.req-meta{font-size:13px;color:var(--muted);line-height:1.7;}
+.progress-bar{height:5px;background:#eee;border-radius:3px;overflow:hidden;margin-top:10px;}
+.progress-fill{height:100%;border-radius:3px;background:var(--red);}
+.progress-label{font-size:11px;color:var(--muted);margin-top:4px;}
+.req-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+.call-btn{background:var(--red);color:white;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;}
+.call-btn:hover{background:var(--red-dark);}
+.empty{text-align:center;padding:60px;color:var(--muted);}
+.empty-icon{font-size:48px;margin-bottom:12px;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Blood Requests</h1>
+    <p>Urgent and active requests from patients across Tamil Nadu</p>
+  </div>
+  <a href="/post-request" class="btn btn-primary">+ New Request</a>
+</div>
+
+<div class="main-wrap">
+  <div class="tabs">
+    <div class="tab active" onclick="filterTab('all',this)">All Requests</div>
+    <div class="tab" onclick="filterTab('urgent',this)">Urgent</div>
+    <div class="tab" onclick="filterTab('normal',this)">Normal</div>
+    <div class="tab" onclick="filterTab('stable',this)">Stable</div>
+    <div class="tab" onclick="filterTab('fulfilled',this)">Fulfilled</div>
+  </div>
+
+  <div class="requests-list" id="req-list">
+    {% if requests %}
+      {% for r in requests %}
+      <div class="req-card {{ r.urgency if r.status != 'fulfilled' else 'fulfilled' }}" data-urgency="{{ r.urgency }}" data-status="{{ r.status }}">
+        <div class="req-blood-big">{{ r.blood_type }}</div>
+        <div class="req-main">
+          <h3>{{ r.patient_name }} <span class="badge badge-{{ 'stable' if r.status=='fulfilled' else r.urgency }}">{{ 'Fulfilled' if r.status=='fulfilled' else r.urgency|title }}</span></h3>
+          <div class="req-meta">
+            <strong>{{ r.hospital }}</strong>, {{ r.district }}<br>
+            Units needed: {{ r.units_needed }} &nbsp;&middot;&nbsp; Posted: {{ r.created_at[:10] }}
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:{{ [[(r.units_fulfilled / r.units_needed * 100)|int, 0]|max, 100]|min }}%;{{ 'background:#aaa;' if r.status=='fulfilled' else '' }}"></div>
+          </div>
+          <div class="progress-label">{{ r.units_fulfilled }} of {{ r.units_needed }} units fulfilled</div>
+        </div>
+        <div class="req-actions">
+          {% if r.status != 'fulfilled' %}
+          <a href="tel:{{ r.contact_phone }}" class="call-btn">&#128222; Call</a>
+          <div style="font-size:12px;color:var(--muted);">{{ r.contact_phone }}</div>
+          {% else %}
+          <span style="color:#aaa;font-size:13px;font-weight:600;">&#10003; Fulfilled</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty"><div class="empty-icon">&#128197;</div><p>No requests at the moment.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function filterTab(type, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.req-card').forEach(card => {
+    if (type === 'all') { card.style.display = ''; return; }
+    if (type === 'fulfilled') { card.style.display = card.dataset.status === 'fulfilled' ? '' : 'none'; return; }
+    card.style.display = (card.dataset.urgency === type && card.dataset.status !== 'fulfilled') ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}
